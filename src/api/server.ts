@@ -6,6 +6,9 @@ import { withTxContext } from '../infra/db/txContext.js';
 import type { AuditSignerPort } from '../infra/audit/signerPort.js';
 import type { TimeAnchorPort } from '../infra/audit/anchorPort.js';
 import { verifyAuditChain } from '../infra/audit/verifier.js';
+import type { PasskeyAuditDeps } from '../domain/auth/passkeyService.js';
+import { registerAuthRoutes } from './v1/authRoutes.js';
+import { registerPolicyRoutes } from './v1/policyRoutes.js';
 
 const ActorHeaderSchema = z.object({
   userId: z.string().uuid(),
@@ -19,6 +22,7 @@ export interface AppDependencies {
   signer: AuditSignerPort;
   anchorPort: TimeAnchorPort;
   actorSaltHex: string;
+  passkeyDeps?: PasskeyAuditDeps;
 }
 
 /**
@@ -78,6 +82,11 @@ export function buildBaseServer(deps: AppDependencies): FastifyInstance {
 
     return reply.code(report.ok ? 200 : 409).send(report);
   });
+
+  if (deps.passkeyDeps) {
+    registerAuthRoutes(app, { ...deps, passkeyDeps: deps.passkeyDeps });
+  }
+  registerPolicyRoutes(app, deps);
 
   return app;
 }
