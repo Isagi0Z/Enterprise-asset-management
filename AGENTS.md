@@ -1,16 +1,15 @@
 # AGENTS.md — standing rules (apply to every task in this repo)
 
 ## Sources of truth
-- `docs/SPEC.md` (scope + requirements), `docs/reference/asset-workflow.png` (diagram), `docs/plan/` (approved plan, once it exists). If they conflict, stop and ask. Never silently pick one.
+- `docs/SPEC.md` (scope + requirements), `docs/reference/asset-workflow.png` (diagram), `docs/plan/IMPLEMENTATION_PLAN.md` (approved plan with D1–D8 defaults confirmed; `SPEC.md` overrides diagram on the 6 documented conflicts in §7).
 
-## Phase-gate protocol
-1. Do nothing beyond read-only analysis until I write exactly `OK, proceed to Phase N`.
-2. Implement ONLY Phase N from the approved plan, on branch `phase/N-<slug>` cut from `main`. No bonus features, no early work from later phases, no unrelated refactors.
+## Phase-gate protocol (Autonomous Mode — authorized by user)
+1. Execute Phases 1–7 sequentially in dependency order from `docs/plan/IMPLEMENTATION_PLAN.md`.
+2. Implement ONLY Phase N on branch `phase/N-<slug>` cut from `main`. No bonus features, no early work from later phases, no unrelated refactors.
 3. Verify: run the phase's acceptance tests, linters and secret scan. Fix failures inside the phase.
-4. Report: files changed; test output; security properties verified (and how); open risks; deviations from plan.
-5. STOP and ask "Approve commit for Phase N?". Do not commit until I reply `OK, commit Phase N`.
-6. On approval: commit with Conventional Commits (`feat(phase-N): ...`; body = security properties + test evidence) and tag `phase-N-complete`. Never push, merge, rebase, amend or rewrite history unless I explicitly ask.
-7. STOP again and ask whether to proceed to Phase N+1. Approval of one phase never implies approval of the next.
+4. Self-review against `docs/SPEC.md`, `docs/plan/IMPLEMENTATION_PLAN.md`, and all Engineering invariants below before committing.
+5. Commit with Conventional Commits (`feat(phase-N): ...`; body = security properties + test evidence), tag `phase-N-complete`, and merge cleanly (`--no-ff` or `--ff-only`) into `main` so Phase N+1 builds on `main`. Never push, rebase, amend or rewrite history unless explicitly asked.
+6. Proceed to Phase N+1 after completing Phase N's verification and tag.
 
 ## Never
 - `git push --force`, `git reset --hard`, `git clean -fd`, `--no-verify`, deleting branches/tags.
