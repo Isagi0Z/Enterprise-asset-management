@@ -9,5 +9,7 @@ build/
 dist/
 node_modules/
 pgdata/
+var/
+coverage/
 *.log
 .idea/
